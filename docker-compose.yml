@@ -21,16 +21,21 @@ services:
     image: server:1.0-sgu
     container_name: sgu-backend
     environment:
-      - SERVER_PORT=8080
-      - DB_HOST=sgu-database
-      - DB_PORT=3306
-      - DB_NAME=sgu-database
-      - DB_USER=root
-      - DB_PASSWORD=root
+      SERVER_PORT: 8080
+      DB_HOST: sgu-database
+      DB_PORT: 3306
+      DB_NAME: sgu-database
+      DB_USER: root
+      DB_PASSWORD: root
+      SERVER_SSL_ENABLED: "true"
+      SERVER_SSL_KEYSTORE_PATH: /etc/letsencrypt/live/localhost/keystore.p12
+      SERVER_SSL_KEYSTORE_PASS: changeit
     ports:
       - "8081:8080"
     networks:
       - sgu-net
+    volumes:
+      - certbot-conf:/etc/letsencrypt:ro
     depends_on:
       - database
     restart: unless-stopped
@@ -42,18 +47,27 @@ services:
         API_HOST: localhost
         API_PORT: 8081
         API_BASE: /sgu-api
+        API_PROTOCOL: https
     image: client:1.0-sgu
     container_name: sgu-frontend
     ports:
       - "3000:80"
+      - "3443:443"
     networks:
       - sgu-net
+    volumes:
+      - certbot-conf:/etc/letsencrypt:ro
     depends_on:
       - backend
     restart: unless-stopped
 
 volumes:
   sgu-volume:
+  certbot-conf:
+    external: true
+
 
 networks:
   sgu-net:
+    driver: bridge
+

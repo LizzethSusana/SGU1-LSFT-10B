@@ -9,7 +9,7 @@ pipeline {
         stage('Parando los servicios...') {
             steps {
                 sh '''
-                    docker compose -p SGU-LSFT-10B down || true
+                    docker compose -p sgu-lsft-10b down || true
                 '''
             }
         }
@@ -17,7 +17,7 @@ pipeline {
         stage('Eliminando imágenes anteriores...') {
             steps {
                 sh '''
-                    IMAGES=$(docker images --filter "label=com.docker.compose.project=SGU-LSFT-10B" -q)
+                    IMAGES=$(docker images --filter "label=com.docker.compose.project=sgu-lsft-10b" -q)
                     if [ -z "$IMAGES" ]; then
                         echo "No hay imágenes por eliminar"
                     else
